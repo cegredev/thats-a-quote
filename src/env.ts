@@ -55,4 +55,30 @@ export const variables = defineEnvVars({
 			.regex(/^(mailto:|https:\/\/)/)
 			.optional(),
 	},
+	SMTP_SERVER: {
+		description: "Hostname or IP address of the SMTP server.",
+		schema: z.string().trim().min(1).optional(),
+	},
+	SMTP_PORT: {
+		description: "SMTP server port (typically 25, 465, or 587).",
+		schema: z
+			.string()
+			.regex(/^\d+$/)
+			.optional()
+			.transform((v) => (v === undefined ? undefined : Number(v)))
+			.pipe(z.number().int().min(1).max(65535).optional()),
+	},
+	SMTP_SECURE: {
+		description: "Whether to use TLS for the SMTP connection.",
+		schema: z.stringbool().optional(),
+	},
+	SMTP_MAIL: {
+		description: "Email address used as the sender for outgoing mail.",
+		schema: z.email().optional(),
+	},
+	SMTP_PASSWORD: {
+		description:
+			"Password or app-specific password used to authenticate with the SMTP server.",
+		schema: z.string().min(1).optional(),
+	},
 });

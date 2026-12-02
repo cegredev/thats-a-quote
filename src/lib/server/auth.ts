@@ -7,6 +7,7 @@ import { getRequestEvent } from "$app/server";
 import { BASE_URL, AUTH_SECRET, AUTH_SECRET_FILE } from "$app/env/private";
 import { readFileSync, existsSync } from "node:fs";
 import { username } from "better-auth/plugins";
+import { sendEmail } from "./email";
 
 const createAuth = () => {
 	let secret: string | undefined = AUTH_SECRET;
@@ -28,6 +29,20 @@ const createAuth = () => {
 		baseURL: BASE_URL,
 		emailAndPassword: {
 			enabled: true,
+		},
+		user: {
+			changeEmail: {
+				enabled: true,
+			},
+		},
+		emailVerification: {
+			sendVerificationEmail: async ({ user, url, token }, request) => {
+				void sendEmail({
+					to: user.email,
+					subject: "Verify your email address",
+					text: `Click the link to verify your email: ${url}`,
+				});
+			},
 		},
 		plugins: [
 			username(),

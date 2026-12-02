@@ -4,14 +4,14 @@ import { setError, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 import { error, fail, redirect } from "@sveltejs/kit";
 import { isBlankEmail } from "#lib/utils.ts";
-import { db } from "#lib/server/db.js";
-import { user } from "#lib/server/db/schema.js";
-import { eq } from "drizzle-orm";
+import { betterDb } from "#lib/server/db.js";
+import { auth } from "#lib/server/auth.js";
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, "/login");
 
 	const email = locals.user?.email ?? "";
+	const emailIsVerified = locals.user?.emailVerified;
 	const updateUserForm = await superValidate(
 		{
 			email: isBlankEmail(email) ? "" : email,
@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		updateUserForm,
 		user: locals.user,
+		emailIsVerified,
 	};
 };
 
@@ -39,23 +40,40 @@ export const actions = {
 		const { email } = form.data;
 
 		if (email) {
-			const [existingUser] = await db()
-				.select({ id: user.id })
-				.from(user)
-				.where(eq(user.email, email))
-				.limit(1);
+			const userWithSameEmail = await betterDb().user.findOne([email]);
 
-			if (existingUser && existingUser.id !== locals.user.id) {
-				return setError(form, "email", "emailInUse");
+			if (userWithSameEmail) {
+				if (userWithSameEmail.id !== locals.user.id) {
+					return setError(form, "email", "emailInUse");
+				}
 			}
+
+			console.log("changing email to", `"${email}"`);
+			await auth().api.changeEmail({
+				body: {
+					newEmail: email,
+				},
+				// So better auth can authenticate
+				headers: request.headers,
+			});
+			console.log("changed email");
+			await auth().api.sendVerificationEmail({
+				body: {
+					email,
+					callbackURL: "/", // The redirect URL after verification
+				},
+			});
 		}
 
-		const update = {
-			...form.data,
-			...(email ? { emailVerified: false } : {}),
-		};
-
-		await db().update(user).set(update).where(eq(user.id, locals.user.id));
+		await auth().api.updateUser({
+			body: {
+				displayUsername: form.data.displayUsername,
+				image: form.data.image,
+				name: form.data.name,
+			},
+			// So better auth can authenticate
+			headers: request.headers,
+		});
 
 		return { form };
 	},
