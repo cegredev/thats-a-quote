@@ -12,6 +12,7 @@
 	import { removeDrawerNavigationHistory } from "#lib/client/drawers.svelte.ts";
 	import * as Button from "#lib/shadcn/components/ui/button/index.js";
 	import { Toaster } from "#lib/shadcn/components/ui/sonner/index.ts";
+	import { ROUTES } from "#lib/constants.ts";
 
 	let { data, children }: LayoutProps = $props();
 
@@ -31,7 +32,7 @@
 			class="mx-auto flex max-w-3xl items-center justify-between px-2 py-2"
 		>
 			<a
-				href="/"
+				href={ROUTES.home}
 				class="font-display text-xl font-semibold tracking-tight flex gap-1 items-center"
 			>
 				<img src="/icon-512x512.png" class="h-[44px]" alt={m.brand()} />
@@ -41,7 +42,7 @@
 			<div class="flex items-center gap-4">
 				{#if currentSession?.user}
 					<a
-						href="/user"
+						href={ROUTES.user}
 						aria-label={m.login_link()}
 						class="text-sm text-muted-foreground underline-offset-4 hover:underline"
 					>
@@ -57,7 +58,7 @@
 						variant="outline"
 						size="sm"
 						class="shrink-0"
-						href="/user"
+						href={ROUTES.user}
 					>
 						{m.login_link()}
 					</Button.Root>
@@ -82,12 +83,12 @@
 				home: {
 					icon: HouseIcon,
 					label: m.nav_home(),
-					navigate: "/",
+					navigate: ROUTES.home,
 				},
 				settings: {
 					icon: SettingsIcon,
 					label: m.nav_settings(),
-					navigate: "/settings",
+					navigate: ROUTES.settings,
 				},
 			}}
 		/>
@@ -108,7 +109,7 @@
 		>
 			Cancel
 		</Button.Root>
-		<Button.Root href="/user">{m.login_link()}</Button.Root>
+		<Button.Root href={ROUTES.user}>{m.login_link()}</Button.Root>
 	</div>
 </ResponsiveDrawer>
 

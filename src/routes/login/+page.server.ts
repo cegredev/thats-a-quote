@@ -7,10 +7,10 @@ import { auth } from "#lib/server/auth.ts";
 import { error, redirect } from "@sveltejs/kit";
 import { isAPIError } from "better-auth/api";
 import { FILL_WITH_DUMMY_DATA } from "$app/env/private";
-import { DEMO_PASSWORD, DEMO_USERNAME } from "#lib/constants.js";
+import { DEMO_PASSWORD, DEMO_USERNAME, ROUTES } from "#lib/constants.js";
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (locals.user) redirect(303, "/user");
+	if (locals.user) redirect(303, ROUTES.user);
 
 	const loginForm = await superValidate(
 		FILL_WITH_DUMMY_DATA

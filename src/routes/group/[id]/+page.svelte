@@ -16,6 +16,7 @@
 	} from "#lib/client/drawers.svelte.ts";
 	import GroupCreationForm from "#lib/components/forms/GroupCreationForm.svelte";
 	import ShareButton from "#lib/components/util/ShareButton.svelte";
+	import { ROUTES } from "#lib/constants.ts";
 
 	let { data }: PageProps = $props();
 </script>
@@ -120,20 +121,21 @@
 	allowDontShowAgain
 >
 	{#snippet buttons({ close })}
+		{@const quoteId = page.url.searchParams.get("id")}
 		{@render close()}
 
-		<ShareButton
-			text={{ share: "Share", copy: "Copy link" }}
-			variants={{ action: "default" }}
-			content={{
-				url:
-					page.url.origin +
-					`/quote/${page.url.searchParams.get("id")}`,
-			}}
-			onComplete={(success) => {
-				if (success) removeDrawerNavigationHistory("share-quote");
-			}}
-			disableCopyButtonTimeout
-		/>
+		{#if quoteId}
+			<ShareButton
+				text={{ share: "Share", copy: "Copy link" }}
+				variants={{ action: "default" }}
+				content={{
+					url: page.url.origin + ROUTES.quote.id(quoteId),
+				}}
+				onComplete={(success) => {
+					if (success) removeDrawerNavigationHistory("share-quote");
+				}}
+				disableCopyButtonTimeout
+			/>
+		{/if}
 	{/snippet}
 </ResponsiveDrawer>

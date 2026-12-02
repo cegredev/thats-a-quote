@@ -2,6 +2,7 @@
 	import { m } from "#lib/paraglide/messages.js";
 	import type { Group } from "#lib/types.js";
 	import * as Card from "#lib/shadcn/components/ui/card/index.js";
+	import { ROUTES } from "#lib/constants.ts";
 
 	let { groups }: { groups: Group[] } = $props();
 </script>
@@ -20,7 +21,7 @@
 					class="p-0 transition-colors hover:border-primary/50 hover:bg-muted"
 				>
 					<a
-						href={`/group/${group.id}`}
+						href={ROUTES.group(group.id)}
 						class="flex items-center justify-between rounded-lg px-4 py-3"
 					>
 						<span class="font-medium">{group.name}</span>

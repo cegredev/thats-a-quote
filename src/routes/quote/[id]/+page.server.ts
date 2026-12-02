@@ -4,6 +4,7 @@ import { BASE_URL } from "$app/env/private";
 import { getQuoteImageLayout } from "#lib/open-graph.ts";
 import { crud } from "#lib/server/db/crud.ts";
 import type { Quote } from "#lib/zod-schemas.ts";
+import { ROUTES } from "#lib/constants.ts";
 
 export const load: PageServerLoad = async ({ params, url }) => {
 	const id = params.id ?? error(400, "Missing id parameter");
@@ -27,7 +28,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 const generatePreviewInfo = (quote: Quote) => {
 	const { width, height } = getQuoteImageLayout(quote.text);
 	const preview = {
-		url: BASE_URL + "/quote/" + quote.id + ".png",
+		url: BASE_URL + ROUTES.quote.image(quote.id),
 		width,
 		height,
 	};

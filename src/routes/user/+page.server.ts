@@ -6,9 +6,10 @@ import { error, fail, redirect } from "@sveltejs/kit";
 import { isBlankEmail } from "#lib/utils.ts";
 import { betterDb } from "#lib/server/db.js";
 import { auth } from "#lib/server/auth.js";
+import { ROUTES } from "#lib/constants.js";
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!locals.user) redirect(303, "/login");
+	if (!locals.user) redirect(303, ROUTES.login);
 
 	const email = locals.user?.email ?? "";
 	const emailIsVerified = locals.user?.emailVerified;
@@ -60,7 +61,7 @@ export const actions = {
 			await auth().api.sendVerificationEmail({
 				body: {
 					email,
-					callbackURL: "/", // The redirect URL after verification
+					callbackURL: ROUTES.home, // The redirect URL after verification
 				},
 			});
 		}

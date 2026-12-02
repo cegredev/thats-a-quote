@@ -2,12 +2,13 @@
 	import { onMount } from "svelte";
 	import type { PageProps } from "./$types";
 	import { goto } from "$app/navigation";
+	import { ROUTES } from "#lib/constants.ts";
 
 	let { data }: PageProps = $props();
 
 	// go back to group
 	onMount(async () => {
-		await goto(`/group/${data.quote.groupId}#${data.quote.id}`);
+		await goto(`${ROUTES.group(data.quote.groupId)}#${data.quote.id}`);
 	});
 
 	let title = $derived(`Quote by ${data.quote.person}`);

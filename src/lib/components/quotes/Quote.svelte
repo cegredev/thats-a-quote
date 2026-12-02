@@ -12,6 +12,7 @@
 	import RequireLoginShield from "#lib/components/meta/RequireLoginShield.svelte";
 	import { page } from "$app/state";
 	import ShareButton from "../util/ShareButton.svelte";
+	import { ROUTES } from "#lib/constants.ts";
 
 	let {
 		quote,
@@ -138,7 +139,7 @@
 			{#if bottomRight}
 				<ShareButton
 					content={{
-						url: page.url.origin + `/quote/${quote.id}`,
+						url: page.url.origin + ROUTES.quote.id(quote.id),
 					}}
 					size="sm"
 					classes={{
